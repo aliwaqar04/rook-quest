@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rook Quest – The Efficient Rook Puzzle</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" data-rook></span>
+        <span class="brand-name">Rook Quest</span>
+      </div>
+      <div class="topbar-note">Efficient Rook · Puzzle 76</div>
+    </header>
+
+    <main>
+      <!-- ============ MAIN MENU ============ -->
+      <section id="screen-menu" class="screen">
+        <div class="hero">
+          <div class="hero-icon" data-rook></div>
+          <h1>Rook Quest</h1>
+          <p class="tagline">Visit every square of the board with as few rook moves as possible.</p>
+          <p class="hero-sub">Can you match the theoretical minimum of <strong>2n − 1</strong> moves?</p>
+          <div class="menu-buttons">
+            <button class="btn btn-primary btn-lg" id="btnPlay" type="button">Play</button>
+            <button class="btn btn-lg" id="btnHow" type="button">How to Play</button>
+            <button class="btn btn-lg" id="btnAlgos" type="button">About the Algorithms</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LEVEL SELECTION ============ -->
+      <section id="screen-levels" class="screen" hidden>
+        <div class="screen-head">
+          <button class="btn btn-ghost" id="btnLevelsBack" type="button">← Menu</button>
+          <h2>Choose a board</h2>
+        </div>
+        <p class="muted center">The rook always starts on the top-left square. The number shown is the minimum moves needed.</p>
+        <div id="levelGrid" class="level-grid"></div>
+      </section>
+
+      <!-- ============ GAMEPLAY ============ -->
+      <section id="screen-game" class="screen" hidden>
+        <div class="game-layout">
+
+          <div class="board-column">
+            <!-- Shown only while the optimal-solution demonstration runs -->
+            <div id="demoBar" class="demo-bar" hidden>
+              <div class="demo-title"><strong>Greedy Row-Sweep solution</strong> <span id="demoStep"></span></div>
+              <div class="demo-controls">
+                <button class="btn btn-sm btn-primary" id="demoPlay" type="button">Pause</button>
+                <button class="btn btn-sm" id="demoStepBtn" type="button">Step ▶</button>
+                <button class="btn btn-sm" id="demoRestart" type="button">Restart</button>
+                <button class="btn btn-sm" id="demoClose" type="button">Close demo</button>
+              </div>
+            </div>
+
+            <p id="statusLine" class="status-line" aria-live="polite"></p>
+
+            <div class="board-wrap">
+              <div id="board" class="board" role="group" aria-label="Chessboard"></div>
+            </div>
+
+            <ul class="legend" aria-label="Legend">
+              <li><span class="sw sw-unvisited"></span>Unvisited</li>
+              <li><span class="sw sw-visited">✓</span>Visited</li>
+              <li><span class="sw sw-rook" data-rook></span>Rook</li>
+              <li><span class="sw sw-legal"></span>Legal move</li>
+              <li><span class="sw sw-preview"></span>Path preview</li>
+            </ul>
+          </div>
+
+          <aside class="panel" aria-label="Game information">
+            <h2 id="statLevel" class="panel-title"></h2>
+            <dl class="stats">
+              <div><dt>Moves made</dt><dd id="statMoves">0</dd></div>
+              <div><dt>Minimum moves</dt><dd id="statMin">0</dd></div>
+              <div><dt>Visited</dt><dd id="statVisited">0</dd></div>
+              <div><dt>Remaining</dt><dd id="statRemaining">0</dd></div>
+            </dl>
+
+            <div class="progress-label"><span>Progress</span><span id="statPercent">0%</span></div>
+            <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <p id="hintText" class="hint-box" aria-live="polite">Tip: hover a square in the rook's row or column to preview its path.</p>
+
+            <div class="panel-buttons">
+              <button class="btn" id="btnUndo" type="button">↶ Undo</button>
+              <button class="btn" id="btnReset" type="button">⟲ Reset</button>
+              <button class="btn" id="btnHint" type="button">💡 Hint</button>
+              <button class="btn btn-accent" id="btnSolution" type="button">Show Optimal Solution</button>
+              <button class="btn" id="btnGameAlgos" type="button">Algorithms</button>
+              <button class="btn btn-ghost" id="btnGameMenu" type="button">Back to Menu</button>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <dialog id="dlgHow" class="dlg">
+    <div class="dlg-body">
+      <h2>How to Play</h2>
+      <svg class="howto-svg" viewBox="0 0 160 160" role="img" aria-label="Example: a rook moving along the top row crosses and visits every square in that row">
+        <defs>
+          <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0 0L8 4L0 8z" fill="#f4b942"/>
+          </marker>
+        </defs>
+        <g stroke="#0e1424" stroke-width="1">
+          <rect x="0"  y="0" width="40" height="40" fill="#2b6f62"/><rect x="40" y="0" width="40" height="40" fill="#245c52"/>
+          <rect x="80" y="0" width="40" height="40" fill="#2b6f62"/><rect x="120" y="0" width="40" height="40" fill="#245c52"/>
+          <rect x="0" y="40" width="40" height="40" fill="#b4bfdc"/><rect x="40" y="40" width="40" height="40" fill="#e9edf8"/>
+          <rect x="80" y="40" width="40" height="40" fill="#b4bfdc"/><rect x="120" y="40" width="40" height="40" fill="#e9edf8"/>
+          <rect x="0" y="80" width="40" height="40" fill="#e9edf8"/><rect x="40" y="80" width="40" height="40" fill="#b4bfdc"/>
+          <rect x="80" y="80" width="40" height="40" fill="#e9edf8"/><rect x="120" y="80" width="40" height="40" fill="#b4bfdc"/>
+          <rect x="0" y="120" width="40" height="40" fill="#b4bfdc"/><rect x="40" y="120" width="40" height="40" fill="#e9edf8"/>
+          <rect x="80" y="120" width="40" height="40" fill="#b4bfdc"/><rect x="120" y="120" width="40" height="40" fill="#e9edf8"/>
+        </g>
+        <circle cx="20" cy="20" r="9" fill="#0e1424" stroke="#f4b942" stroke-width="3"/>
+        <line x1="32" y1="20" x2="138" y2="20" stroke="#f4b942" stroke-width="3" marker-end="url(#arrowHead)"/>
+      </svg>
+      <ul class="dlg-list">
+        <li>The board is an <strong>n × n</strong> grid. Your rook starts on the <strong>top-left</strong> square, which already counts as visited.</li>
+        <li>Click a square in the <strong>same row or column</strong> to move there. Any distance is allowed, but <strong>never diagonally</strong>.</li>
+        <li><strong>Every square the rook crosses</strong> becomes visited, not only the destination. One move in the picture above visits the whole top row.</li>
+        <li><strong>Win condition:</strong> visit all n² squares.</li>
+        <li><strong>Optimal target:</strong> for n &gt; 1 the minimum is <strong>2n − 1</strong> moves (3×3 → 5, 4×4 → 7, 8×8 → 15). Finishing in more moves still counts as complete, but not optimal.</li>
+        <li>Use <strong>Undo</strong>, <strong>Reset</strong>, or ask for a <strong>Hint</strong>. Keyboard: Tab or arrow keys to move focus, Enter or Space to move.</li>
+      </ul>
+      <div class="dlg-actions"><button class="btn btn-primary" data-close type="button">Got it</button></div>
+    </div>
+  </dialog>
+
+  <!-- ============ ABOUT THE ALGORITHMS (+ lab) ============ -->
+  <dialog id="dlgAlgos" class="dlg dlg-wide">
+    <div class="dlg-body">
+      <h2>About the Algorithms</h2>
+
+      <h3>1. Greedy Row-Sweep <span class="tag">Greedy</span></h3>
+      <p>Start at the top-left corner and go as far as possible along the row. Step one square down, then sweep the next row in the opposite direction, and repeat. This gives <em>n</em> horizontal sweeps plus <em>n − 1</em> vertical steps = <strong>2n − 1</strong> moves, which is proven optimal. Time is Θ(n), space Θ(1).</p>
+
+      <h3>2. Breadth-First Search <span class="tag">State-space search</span></h3>
+      <p>A state is the <em>rook's position + the set of visited squares</em>. BFS explores states level by level, so the first state with every square visited is reached using the fewest moves, because each move costs 1. The state space can reach n²·2<sup>n²</sup> states, so BFS is intentionally limited to <strong>2×2 and 3×3</strong> in this game.</p>
+
+      <h3>Algorithm Lab</h3>
+      <div class="lab-controls">
+        <label>Board
+          <select id="labSize">
+            <option value="2">2×2</option><option value="3" selected>3×3</option><option value="4">4×4</option>
+            <option value="5">5×5</option><option value="6">6×6</option><option value="7">7×7</option><option value="8">8×8</option>
+          </select>
+        </label>
+        <label>Algorithm
+          <select id="labAlgo">
+            <option value="greedy">Greedy Row-Sweep</option>
+            <option value="bfs">Breadth-First Search</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" id="labRun" type="button">Run</button>
+      </div>
+      <p id="labNote" class="muted"></p>
+      <div id="labOutput" class="lab-output" aria-live="polite"></div>
+
+      <div class="dlg-actions"><button class="btn" data-close type="button">Close</button></div>
+    </div>
+  </dialog>
+
+  <!-- ============ RESULT ============ -->
+  <dialog id="dlgResult" class="dlg">
+    <div class="dlg-body center">
+      <div id="resultBadge" class="result-badge" aria-hidden="true"></div>
+      <h2 id="resultTitle"></h2>
+      <p id="resultMsg" class="muted"></p>
+      <dl class="result-stats">
+        <div><dt>Board</dt><dd id="rBoard"></dd></div>
+        <div><dt>Moves used</dt><dd id="rMoves"></dd></div>
+        <div><dt>Optimal target</dt><dd id="rOptimal"></dd></div>
+        <div><dt>Extra moves</dt><dd id="rExtra"></dd></div>
+      </dl>
+      <div class="dlg-actions">
+        <button class="btn btn-primary" id="resultAgain" type="button">Play Again</button>
+        <button class="btn" id="resultMenu" type="button">Menu</button>
+        <button class="btn btn-ghost" id="resultReview" type="button">Review Board</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
