@@ -5,9 +5,9 @@ An interactive browser game based on the **Efficient Rook** puzzle (Puzzle 76) f
 The player moves a rook around an n × n chessboard and tries to visit every square in the fewest possible moves. The theoretical minimum is **2n − 1** moves for n > 1. Two algorithms from Assignment 3, **Greedy Row-Sweep** and **Breadth-First Search (BFS)**, are included as supporting demonstrations.
 
 - **Student:** Ali Waqar Zafar
-- **Enrollment No:** 01-168262-003
+- **Enrollment No:** 01-xxxxxx-268
 - **Class:** 5C
-- **Instructor:** Ms Saima Jawad
+
 
 ---
 
